@@ -10,7 +10,7 @@ class MoldGrowthRiskApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mold Growth Risk Calculator',
+      title: 'Damp Room Mold Outlook',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD97706)),
@@ -71,7 +71,7 @@ class _MoldRiskHomeState extends State<MoldRiskHome> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mold Growth Risk Calculator'),
+        title: const Text('Damp Room Mold Outlook'),
         backgroundColor: const Color(0xFF1C2536),
         foregroundColor: Colors.white,
       ),

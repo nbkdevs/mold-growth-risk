@@ -31,7 +31,7 @@ void main() {
 
   testWidgets('renders calculator UI and responds to preset tap', (tester) async {
     await tester.pumpWidget(const MoldGrowthRiskApp());
-    expect(find.text('Mold Growth Risk Calculator'), findsOneWidget);
+    expect(find.text('Damp Room Mold Outlook'), findsOneWidget);
     await tester.tap(find.text('Delayed Flood (60h)'));
     await tester.pump();
     expect(find.textContaining('Critical'), findsOneWidget);
