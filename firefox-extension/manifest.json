@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mold Growth Risk Calculator",
   "version": "1.0.0",
-  "description": "Estimate indoor mold growth risk, dew point, and remaining EPA 48-hour drying window from elapsed wet hours, humidity, temperature, and materials.",
+  "description": "Estimate mold growth risk, dew point, and the EPA 48-hour drying window from wet hours, humidity, temperature, and materials.",
   "browser_specific_settings": {
     "gecko": {
       "id": "mold-growth-risk@waterdamageseagoville.com",
