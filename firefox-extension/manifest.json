@@ -2,14 +2,15 @@
   "manifest_version": 3,
   "name": "Mold Growth Risk Calculator",
   "version": "1.0.0",
-  "description": "Estimate indoor mold growth risk, dew point, and remaining drying window from elapsed wet hours, humidity, and materials.",
-  "permissions": [],
-  "icons": {
-    "16": "icons/icon-16.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+  "description": "Estimate indoor mold growth risk, dew point, and remaining EPA 48-hour drying window from elapsed wet hours, humidity, temperature, and materials.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mold-growth-risk@waterdamageseagoville.com",
+      "strict_min_version": "109.0"
+    }
   },
   "action": {
+    "default_title": "Mold Growth Risk Calculator",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -17,15 +18,10 @@
       "128": "icons/icon-128.png"
     }
   },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "mold-growth-risk@waterdamageseagoville.com",
-      "strict_min_version": "109.0",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
-    }
-  }
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": []
 }

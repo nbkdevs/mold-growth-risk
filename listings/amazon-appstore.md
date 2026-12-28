@@ -1,7 +1,29 @@
 # Amazon Appstore Listing — Mold Growth Risk Calculator
 
-- **Title:** Mold Growth Risk Calculator
-- **Category:** Utilities & Tools
-- **Short Description (no URL):** Estimate mold growth risk, dew point, and remaining 48-hour drying window offline after a water leak.
-- **Full Description (no URL):** Quickly assess moisture risk after a pipe leak or appliance overflow. Enter hours since water exposure, indoor temperature, relative humidity, wet material, and drying setup to view a 0-100 risk score, dew point, remaining 48-hour drying window, and practical drying steps. Works offline with zero permissions or accounts. General planning estimate only; not a substitute for a professional inspection or medical advice.
-- **Graphics:** `store-kits/amazon-icon-512.png`, `store-kits/amazon-feature-1024x500.png`, `store-kits/amazon-phone-1080x1920.png`
+- **App Title (<=30 chars):** Mold Growth Risk Calculator
+- **Package ID:** `com.waterdamageseagoville.mold_growth_risk`
+- **Category:** Utilities / Home
+- **Content Rating:** Everyone
+- **Permissions:** None (100% offline, no internet or storage permissions)
+
+## Short Description (NO URL)
+Calculate indoor mold growth risk, dew point, and remaining 48-hour drying window offline after a water leak or flood.
+
+## Long Description (NO URL)
+Mold Growth Risk Calculator helps homeowners quickly evaluate indoor moisture conditions after a pipe leak, appliance overflow, or storm intrusion.
+
+Key Features:
+- Instant 0 to 100 mold growth risk score with Low, Moderate, High, and Critical risk tiers
+- Magnus-Tetens dew point calculation and surface condensation alert
+- EPA 24 to 48 hour drying window countdown and target relative humidity guidance
+- Material porosity presets for drywall and carpet pad, hardwood and framing, plaster and masonry, and tile or concrete
+- One-tap scenario presets and copyable plain-text assessment summary
+- Works completely offline with no login, no ads, and zero data collection
+
+Disclaimer: General informational guidance only. Makes no health claims or insurance coverage promises and is not a substitute for an on-site professional inspection.
+
+## Keywords
+mold risk, dew point, humidity calculator, water leak, drying window, home maintenance
+
+## Reviewer Testing Notes
+Open the app, test the three scenario chips (Fresh Spill, Overnight Leak, Delayed Flood) or drag the sliders for hours, temperature, and relative humidity, then tap Copy Assessment Summary. No account or network connection is needed.

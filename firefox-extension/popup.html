@@ -1,45 +1,83 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Mold Growth Risk Calculator</title>
-  <style>
-    body { width:340px; margin:0; font-family:system-ui,sans-serif; background:#fefbf6; color:#1c2536; }
-    .hdr { background:#1c2536; color:#fefbf6; padding:12px 14px; border-bottom:3px solid #d97706; }
-    .hdr h1 { margin:0; font-size:15px; }
-    .wrap { padding:12px 14px; }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    label { display:block; font-size:11px; font-weight:600; margin:8px 0 3px; color:#475569; }
-    input, select { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; box-sizing:border-box; }
-    .res { margin-top:12px; background:#fff; border:1px solid #e6dfd3; border-radius:8px; padding:10px; }
-    .top { display:flex; justify-content:space-between; align-items:baseline; }
-    .sc { font-size:24px; font-weight:800; }
-    .meta { font-size:12px; color:#475569; margin-top:6px; }
-    .act { font-size:12px; margin-top:8px; padding:8px; background:#fffbeb; border-left:3px solid #d97706; border-radius:4px; }
-    .disc { font-size:10px; color:#64748b; margin-top:8px; }
-  </style>
+<meta charset="utf-8">
+<title>Mold Growth Risk Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body { width: 380px; margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #fefbf6; color: #1c2536; }
+  .hdr { background: #1c2536; color: #fefbf6; padding: 13px 16px; border-bottom: 3px solid #d97706; }
+  .hdr h1 { margin: 0; font-size: 16px; }
+  .hdr p { margin: 3px 0 0; font-size: 11px; color: #cbd5e1; }
+  .wrap { padding: 12px 14px 14px; }
+  .presets { display: flex; gap: 6px; margin-bottom: 10px; }
+  .presets button { flex: 1; padding: 5px; font-size: 11px; font-weight: 600; border: 1px solid #d6cfc2; border-radius: 6px; background: #fff; cursor: pointer; }
+  .presets button:hover { border-color: #d97706; background: #fffbeb; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 3px; }
+  input[type=number], select { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+  .chk { display: flex; align-items: center; gap: 6px; margin: 9px 0 11px; font-size: 12px; }
+  .score-card { background: #fff; border: 1.5px solid #d97706; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .score-top { display: flex; justify-content: space-between; align-items: center; }
+  .tier { font-size: 15px; font-weight: 700; }
+  .num { font-size: 20px; font-weight: 800; }
+  .bar-bg { height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 7px 0 9px; }
+  .bar { height: 100%; background: #d97706; transition: width .2s; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; font-size: 11px; }
+  .metrics div { background: #f8fafc; padding: 6px; border-radius: 6px; }
+  .metrics strong { display: block; font-size: 13px; color: #0f172a; }
+  .steps { background: #fff; border: 1px solid #e6dfd3; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .steps h2 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #d97706; }
+  .steps ul { margin: 0; padding-left: 16px; }
+  .steps li { margin-bottom: 4px; line-height: 1.35; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; padding: 8px; border: none; border-radius: 7px; background: #d97706; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .disc { font-size: 10px; color: #64748b; margin-top: 8px; line-height: 1.35; }
+</style>
 </head>
 <body>
-  <div class="hdr"><h1>Mold Growth Risk Calculator</h1></div>
+  <div class="hdr">
+    <h1>Mold Growth Risk Calculator</h1>
+    <p>Offline EPA 48-hour drying window &amp; dew point checker</p>
+  </div>
   <div class="wrap">
-    <div class="row">
-      <div><label for="hours">Hours Wet</label><input id="hours" type="number" min="0" max="240" value="28" /></div>
-      <div><label for="temp">Temp (°F)</label><input id="temp" type="number" min="35" max="110" value="76" /></div>
+    <div class="presets">
+      <button type="button" data-p="6,72,55,tile,1">Fresh Spill</button>
+      <button type="button" data-p="28,76,74,drywall,0">Overnight Leak</button>
+      <button type="button" data-p="60,80,84,drywall,0">Delayed Flood</button>
     </div>
-    <div class="row">
-      <div><label for="rh">Humidity (%)</label><input id="rh" type="number" min="15" max="100" value="70" /></div>
-      <div><label for="material">Material</label>
-        <select id="material"><option value="drywall">Drywall</option><option value="carpet" selected>Carpet &amp; Pad</option><option value="wood">Wood</option><option value="concrete">Concrete/Tile</option></select>
+    <div class="grid">
+      <div><label for="hrs">Hours Since Wet</label><input id="hrs" type="number" min="0" max="240" value="28"></div>
+      <div><label for="rh">Relative Humidity (%)</label><input id="rh" type="number" min="15" max="100" value="74"></div>
+      <div><label for="temp">Indoor Temp (°F)</label><input id="temp" type="number" min="40" max="105" value="76"></div>
+      <div><label for="mat">Primary Material</label>
+        <select id="mat">
+          <option value="drywall" selected>Drywall / Carpet + Pad</option>
+          <option value="wood">Hardwood / Framing</option>
+          <option value="plaster">Plaster / Masonry</option>
+          <option value="tile">Tile / Concrete</option>
+        </select>
       </div>
     </div>
-    <label for="airflow">Drying Setup</label>
-    <select id="airflow"><option value="none" selected>None (stagnant)</option><option value="fans">Fans only</option><option value="dehumidifier">Fans + Dehumidifier</option></select>
-    <div class="res">
-      <div class="top"><span id="band" style="font-weight:700;">--</span><span class="sc" id="score">--</span></div>
-      <div class="meta">Dew Point: <strong id="dew">--</strong> · 48h Window Left: <strong id="window">--</strong></div>
-      <div class="act" id="action">--</div>
-      <div class="disc">General planning estimate only; not a substitute for professional inspection or medical advice.</div>
+    <label class="chk"><input id="drying" type="checkbox"> Active dehumidifiers &amp; air movers running</label>
+
+    <div class="score-card" id="card">
+      <div class="score-top"><span class="tier" id="oTier">High Risk</span><span class="num" id="oScore">68 / 100</span></div>
+      <div class="bar-bg"><div class="bar" id="oBar" style="width:68%"></div></div>
+      <div class="metrics">
+        <div>Dew Point<strong id="oDew">—</strong></div>
+        <div>48h Window<strong id="oWin">—</strong></div>
+        <div>Target RH<strong id="oTarget">—</strong></div>
+      </div>
     </div>
+
+    <div class="steps">
+      <h2>Recommended Actions</h2>
+      <ul id="oSteps"></ul>
+    </div>
+
+    <div class="actions"><button type="button" class="btn" id="copyBtn">Copy Assessment Summary</button></div>
+    <div class="disc">General informational guidance only. Runs 100% offline with zero permissions. Makes no health claims or insurance promises.</div>
   </div>
   <script src="popup.js"></script>
 </body>

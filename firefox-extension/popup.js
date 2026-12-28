@@ -1,37 +1,57 @@
-function calcMoldRisk({ hoursWet, tempF, rh, material, airflow }) {
-  const tempC = (tempF - 32) * (5 / 9);
-  const a = 17.27, b = 237.7;
-  const gamma = (a * tempC) / (b + tempC) + Math.log(Math.max(1, rh) / 100);
-  const dewPointF = ((b * gamma) / (a - gamma)) * (9 / 5) + 32;
-  const matW = { drywall: 1.3, carpet: 1.35, wood: 1.0, concrete: 0.65 }[material] || 1.0;
-  const airW = { none: 1.25, fans: 0.9, dehumidifier: 0.7 }[airflow] || 1.0;
-  const timeScore = Math.min(45, (hoursWet / 48) * 38);
-  const rhScore = rh >= 60 ? Math.min(35, (rh - 55) * 0.9) : Math.max(0, (rh - 40) * 0.25);
-  const tempScore = (tempF >= 65 && tempF <= 90) ? 15 : (tempF >= 50 ? 8 : 3);
-  const score = Math.max(0, Math.min(100, Math.round((timeScore + rhScore + tempScore) * matW * airW)));
-  const remainingWindowHrs = Math.max(0, Math.round(48 - hoursWet));
-  let band = "Low", color = "#15803d", action = "Keep airflow steady and re-check moisture in 12 hours.";
-  if (score >= 75) { band = "Critical"; color = "#b91c1c"; action = "Near or past critical threshold. Avoid spreading spores with uncontained fans and schedule a professional inspection."; }
-  else if (score >= 50) { band = "High"; color = "#c2410c"; action = "Deploy LGR dehumidification now, pull saturated carpet pad/baseboards, and drive indoor RH below 50%."; }
-  else if (score >= 28) { band = "Elevated"; color = "#b45309"; action = "Increase dehumidification and directed airflow to finish drying inside the 24-48 hour window."; }
-  return { score, band, color, dewPointF: Number(dewPointF.toFixed(1)), remainingWindowHrs, action };
+const $ = (id) => document.getElementById(id);
+const MAT = { drywall: 1.35, wood: 1.15, plaster: 0.9, tile: 0.6 };
+
+function compute() {
+  const hrs = Math.max(0, Math.min(240, Number($("hrs").value) || 0));
+  const rh = Math.max(15, Math.min(100, Number($("rh").value) || 50));
+  const tempF = Math.max(40, Math.min(105, Number($("temp").value) || 72));
+  const mat = $("mat").value;
+  const drying = $("drying").checked;
+
+  const tc = (tempF - 32) * 5 / 9;
+  const alpha = (17.27 * tc) / (237.7 + tc) + Math.log(rh / 100);
+  const dewF = Number((((237.7 * alpha) / (17.27 - alpha)) * 9 / 5 + 32).toFixed(1));
+
+  const timePts = Math.min(45, (hrs / 48) * 38);
+  const rhPts = rh <= 50 ? 4 : Math.min(35, (rh - 50) * 0.85);
+  const tempPts = tempF >= 68 && tempF <= 86 ? 14 : tempF >= 55 ? 8 : 3;
+  const score = Math.max(5, Math.min(100, Math.round((timePts + rhPts + tempPts) * (MAT[mat] || 1) * (drying ? 0.78 : 1))));
+
+  const tier = score >= 75 ? "Critical" : score >= 50 ? "High" : score >= 28 ? "Moderate" : "Low";
+  const color = score >= 75 ? "#b91c1c" : score >= 50 ? "#d97706" : score >= 28 ? "#0369a1" : "#15803d";
+  const rem = Math.max(0, Number((48 - hrs).toFixed(1)));
+  const target = rh > 65 ? 45 : 50;
+
+  $("card").style.borderColor = color;
+  $("oTier").textContent = tier + " Risk";
+  $("oTier").style.color = color;
+  $("oScore").textContent = score + " / 100";
+  $("oScore").style.color = color;
+  $("oBar").style.width = score + "%";
+  $("oBar").style.background = color;
+  $("oDew").textContent = dewF + "°F";
+  $("oWin").textContent = rem > 0 ? rem + "h left" : "Elapsed";
+  $("oTarget").textContent = "<" + target + "%";
+
+  const steps = [];
+  steps.push(rem > 0 ? `EPA 24–48h window: ~${rem} hours left to dry wet assemblies.` : "Past the 48h EPA drying window — inspect concealed cavities behind baseboards and pad.");
+  steps.push(`Run dehumidifiers to bring indoor RH below ${target}% and maintain steady airflow.`);
+  if (mat === "drywall") steps.push("Porous drywall and carpet pad retain water; check moisture readings before salvaging.");
+  if (dewF >= tempF - 5) steps.push(`Condensation risk elevated (dew point ${dewF}°F near room temp).`);
+  $("oSteps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
+
+  return `Mold Growth Risk: ${score}/100 (${tier}) | Dew Point: ${dewF}°F | 48h Window: ${rem}h left | Target RH: <${target}%`;
 }
 
-function update() {
-  const r = calcMoldRisk({
-    hoursWet: Number(document.getElementById("hours").value) || 0,
-    tempF: Number(document.getElementById("temp").value) || 72,
-    rh: Number(document.getElementById("rh").value) || 50,
-    material: document.getElementById("material").value,
-    airflow: document.getElementById("airflow").value
+document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", compute));
+document.querySelectorAll(".presets button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const [h, t, r, m, d] = btn.dataset.p.split(",");
+    $("hrs").value = h; $("temp").value = t; $("rh").value = r; $("mat").value = m; $("drying").checked = d === "1";
+    compute();
   });
-  document.getElementById("score").textContent = r.score + "/100";
-  document.getElementById("score").style.color = r.color;
-  document.getElementById("band").textContent = r.band + " Risk";
-  document.getElementById("band").style.color = r.color;
-  document.getElementById("dew").textContent = r.dewPointF + " °F";
-  document.getElementById("window").textContent = r.remainingWindowHrs + " hrs";
-  document.getElementById("action").textContent = r.action;
-}
-["hours","temp","rh","material","airflow"].forEach(id => document.getElementById(id).addEventListener("input", update));
-update();
+});
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(compute()); $("copyBtn").textContent = "Copied!"; setTimeout(() => ($("copyBtn").textContent = "Copy Assessment Summary"), 1500); } catch {}
+});
+compute();
