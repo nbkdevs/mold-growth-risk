@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mold Growth Risk Calculator</title>
+  <style>
+    :root { --bg:#fefbf6; --card:#ffffff; --ink:#1c2536; --muted:#5b6474; --accent:#d97706; --border:#e6dfd3; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--ink); color:#fefbf6; padding:22px 28px; border-bottom:4px solid var(--accent); }
+    header h1 { margin:0; font-size:24px; }
+    header p { margin:6px 0 0; color:#cbd5e1; font-size:14px; }
+    main { max-width:960px; margin:24px auto; padding:0 20px 36px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(28,37,54,.05); }
+    label { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:15px; background:#fff; }
+    .score-box { text-align:center; padding:18px; border-radius:12px; background:#f8f5ef; margin-bottom:14px; }
+    .score-num { font-size:48px; font-weight:800; line-height:1; }
+    .band { font-size:18px; font-weight:700; margin-top:6px; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+    .metric { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; }
+    .metric span { display:block; font-size:12px; color:var(--muted); }
+    .metric strong { font-size:20px; }
+    .action { background:#fffbeb; border-left:4px solid var(--accent); padding:12px 14px; border-radius:6px; font-size:14px; line-height:1.45; }
+    footer { max-width:960px; margin:0 auto; padding:0 20px 28px; font-size:12px; color:var(--muted); }
+    footer a { color:#b45309; }
+    @media (max-width:740px) { main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mold Growth Risk Calculator</h1>
+    <p>Estimate colonization risk, dew point, and remaining EPA 24-48 hour drying window after water exposure.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2 style="margin-top:0;font-size:17px;">Room &amp; Exposure Inputs</h2>
+      <label for="hours">Hours Since Water Exposure</label>
+      <input id="hours" type="number" min="0" max="240" value="30" />
+      <label for="temp">Indoor Temperature (°F)</label>
+      <input id="temp" type="number" min="35" max="110" value="76" />
+      <label for="rh">Relative Humidity (%)</label>
+      <input id="rh" type="number" min="15" max="100" value="72" />
+      <label for="material">Primary Wet Material</label>
+      <select id="material">
+        <option value="drywall">Drywall / paper-faced gypsum</option>
+        <option value="carpet" selected>Carpet &amp; cushion pad</option>
+        <option value="wood">Wood framing / subfloor</option>
+        <option value="concrete">Concrete slab / ceramic tile</option>
+      </select>
+      <label for="airflow">Active Drying Equipment</label>
+      <select id="airflow">
+        <option value="none" selected>None (stagnant air)</option>
+        <option value="fans">Fans / air movers only</option>
+        <option value="dehumidifier">Air movers + dehumidifier</option>
+      </select>
+    </section>
+    <section class="card">
+      <h2 style="margin-top:0;font-size:17px;">Risk Assessment</h2>
+      <div class="score-box"><div class="score-num" id="score">--</div><div class="band" id="band">--</div></div>
+      <div class="metrics">
+        <div class="metric"><span>Dew Point</span><strong id="dew">--</strong></div>
+        <div class="metric"><span>48h Window Left</span><strong id="window">--</strong></div>
+      </div>
+      <div class="action" id="action">Adjust inputs to calculate risk.</div>
+      <p style="font-size:12px;color:#64748b;margin-top:14px;">Estimates and triage steps are for general informational and planning guidance only. They are not a substitute for an on-site professional inspection, make no health or medical claims, and do not guarantee insurance coverage.</p>
+    </section>
+  </main>
+  <footer>
+    Built for <a href="https://waterdamageseagoville.com/">water damage restoration Seagoville</a> ·
+    <a href="https://github.com/nbkdevs/mold-growth-risk">GitHub Source</a> ·
+    <a href="https://github.com/nbkdevs/water-extraction-planner">Water Extraction Planner</a>
+  </footer>
+  <script>
+  
+function calcMoldRisk({ hoursWet, tempF, rh, material, airflow }) {
+  const tempC = (tempF - 32) * (5 / 9);
+  const a = 17.27, b = 237.7;
+  const gamma = (a * tempC) / (b + tempC) + Math.log(Math.max(1, rh) / 100);
+  const dewPointF = ((b * gamma) / (a - gamma)) * (9 / 5) + 32;
+  const matW = { drywall: 1.3, carpet: 1.35, wood: 1.0, concrete: 0.65 }[material] || 1.0;
+  const airW = { none: 1.25, fans: 0.9, dehumidifier: 0.7 }[airflow] || 1.0;
+  const timeScore = Math.min(45, (hoursWet / 48) * 38);
+  const rhScore = rh >= 60 ? Math.min(35, (rh - 55) * 0.9) : Math.max(0, (rh - 40) * 0.25);
+  const tempScore = (tempF >= 65 && tempF <= 90) ? 15 : (tempF >= 50 ? 8 : 3);
+  const score = Math.max(0, Math.min(100, Math.round((timeScore + rhScore + tempScore) * matW * airW)));
+  const remainingWindowHrs = Math.max(0, Math.round(48 - hoursWet));
+  let band = "Low", color = "#15803d", action = "Keep airflow steady and re-check moisture in 12 hours.";
+  if (score >= 75) { band = "Critical"; color = "#b91c1c"; action = "Near or past critical threshold. Avoid spreading spores with uncontained fans and schedule a professional inspection."; }
+  else if (score >= 50) { band = "High"; color = "#c2410c"; action = "Deploy LGR dehumidification now, pull saturated carpet pad/baseboards, and drive indoor RH below 50%."; }
+  else if (score >= 28) { band = "Elevated"; color = "#b45309"; action = "Increase dehumidification and directed airflow to finish drying inside the 24-48 hour window."; }
+  return { score, band, color, dewPointF: Number(dewPointF.toFixed(1)), remainingWindowHrs, action };
+}
+
+  function update() {
+    const r = calcMoldRisk({
+      hoursWet: Number(document.getElementById("hours").value) || 0,
+      tempF: Number(document.getElementById("temp").value) || 72,
+      rh: Number(document.getElementById("rh").value) || 50,
+      material: document.getElementById("material").value,
+      airflow: document.getElementById("airflow").value
+    });
+    document.getElementById("score").textContent = r.score + "/100";
+    document.getElementById("score").style.color = r.color;
+    document.getElementById("band").textContent = r.band + " Risk";
+    document.getElementById("band").style.color = r.color;
+    document.getElementById("dew").textContent = r.dewPointF + " °F";
+    document.getElementById("window").textContent = r.remainingWindowHrs + " hrs";
+    document.getElementById("action").textContent = r.action;
+  }
+  ["hours","temp","rh","material","airflow"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  update();
+  </script>
+</body>
+</html>
