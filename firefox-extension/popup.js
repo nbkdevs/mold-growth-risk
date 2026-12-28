@@ -38,7 +38,12 @@ function compute() {
   steps.push(`Run dehumidifiers to bring indoor RH below ${target}% and maintain steady airflow.`);
   if (mat === "drywall") steps.push("Porous drywall and carpet pad retain water; check moisture readings before salvaging.");
   if (dewF >= tempF - 5) steps.push(`Condensation risk elevated (dew point ${dewF}°F near room temp).`);
-  $("oSteps").innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
+  const stepList = $("oSteps");
+  stepList.replaceChildren(...steps.map((s) => {
+    const li = document.createElement("li");
+    li.textContent = s;
+    return li;
+  }));
 
   return `Mold Growth Risk: ${score}/100 (${tier}) | Dew Point: ${dewF}°F | 48h Window: ${rem}h left | Target RH: <${target}%`;
 }
